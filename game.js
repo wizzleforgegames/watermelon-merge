@@ -818,8 +818,8 @@ let runCoins = 0;
 const CD_BASE = 0.24, CD_MAX = 0.9, HEAT_MAX = 6, HEAT_DECAY = 1.15, FILL = 0.42;
 function fieldArea() { return W * Math.max(160, H - OVER_Y()); }
 function bodiesArea() { let a = 0; for (const b of bodies) if (!b.dead) a += b.r * b.r; return a * Math.PI; }
-function maxBodies() { return clamp(Math.round(fieldArea() / 3400), 45, 90); }
-function jarFull() { return bodies.length >= maxBodies() || bodiesArea() >= FILL * fieldArea(); }
+function maxBodies() { return clamp(Math.round(fieldArea() / 1500), 90, 170); }
+function jarFull() { return bodies.length >= maxBodies(); }
 /* Soft cap for one run: normal play should stay in the 100..400 coins band.
    Menu/IAP/calendar rewards are not capped because they are not "a run". */
 function addCoins(v) {
@@ -1753,12 +1753,13 @@ function drop() {
   if (!running || paused || over) return;
   if (dropCd > 0) { waitT = 0.3; pulsePreview(); return; }
   const r = FRUITS[curLv].r * SC;
-  if (jarFull()) {
+  /* safety valve only: the old "jar is full" gate ate taps in normal play and broke runs;
+     now nothing stops a drop until the pile is physically beyond what the field can hold */
+  if (bodies.length >= maxBodies()) {
     shake = 0.18; shakeMag = 4; sfx("warn", 0.25);
-    if (now() - lastCapWarn > 5000) {
+    if (now() - lastCapWarn > 6000) {
       lastCapWarn = now();
-      toast(LANG === "ru" ? "Банка полная" : "Jar is full",
-            LANG === "ru" ? "Слей фрукты, чтобы капать дальше" : "Merge fruits to keep dropping", "gold");
+      toast(LANG === "ru" ? "Тесно — сливай фрукты" : "Tight - merge fruits", "", "gold");
     }
     return;
   }
