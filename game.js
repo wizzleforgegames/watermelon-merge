@@ -355,6 +355,13 @@ function showInterstitial() {
     });
   } catch (e) { }
 }
+/* APK-сборка без рекламных юнитов (wz-config.js: WZ_ADS=false) — рекламных
+   кнопок нет, иначе кнопка была бы мёртвой. */
+const ADS_OK = (function(){
+  try { if (window.WZ_ADS === false || window.WZ_ADS_ON === false) return false; } catch(e){}
+  return true;
+})();
+
 function showRewarded(onOk, onFail) {
   if (!ysdk || !ysdk.adv || !ysdk.adv.showRewardedVideo) { if (onFail) onFail(); return; }
   toast(T("adWait"), "", "gold");
@@ -1843,7 +1850,7 @@ function gameOver() {
   setReviveLabel();
   const x2b = $("#btn-x2");
   if (x2b) {
-    const show = earned > 0 && mode !== "zen";
+    const show = earned > 0 && mode !== "zen" && ADS_OK;
     x2b.classList.toggle("hidden", !show);
     if (show) $("#x2-lbl").textContent = T("x2") + " +" + earned;
   }
@@ -2132,7 +2139,7 @@ function renderShop() {
   const adBtn = $("#btn-shop-ad"), adLbl = $("#shop-ad-lbl");
   const left = adSlot();
   if (adLbl) adLbl.textContent = "+" + AD_COIN_GAIN + " " + T("coins") + " · " + T("adLeft")(Math.max(0, left));
-  if (adBtn) { adBtn.disabled = left <= 0; adBtn.classList.toggle("off", left <= 0); }
+  if (adBtn) { if (!ADS_OK) { adBtn.classList.add("hidden"); } else { adBtn.classList.remove("hidden"); adBtn.disabled = left <= 0; adBtn.classList.toggle("off", left <= 0); } }
   box.querySelectorAll(".buy").forEach((btn) => btn.addEventListener("click", () => {
     const it = SHOP.find((s) => s.id === btn.dataset.id);
     if (it.id === "boost") {
